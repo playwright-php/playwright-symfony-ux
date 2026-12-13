@@ -1,0 +1,52 @@
+{
+    "name": "playwright-php/playwright-symfony-ux",
+    "description": "Browser tests for Symfony UX Twig Components with Playwright PHP",
+    "type": "symfony-bundle",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "playwright-php/playwright": "^1.7",
+        "playwright-php/playwright-symfony": "^0.13",
+        "symfony/asset-mapper": "^7.4 || ^8.0",
+        "symfony/framework-bundle": "^7.4 || ^8.0",
+        "symfony/twig-bundle": "^7.4 || ^8.0"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.40",
+        "phpstan/phpstan": "^2.1",
+        "phpunit/phpunit": "^13.3",
+        "symfony/asset": "^7.4 || ^8.0",
+        "symfony/css-selector": "^7.4 || ^8.0",
+        "symfony/http-client": "^7.4 || ^8.0",
+        "symfony/ux-twig-component": "^3.9"
+    },
+    "conflict": {
+        "symfony/ux-twig-component": "<3.9"
+    },
+    "autoload": {
+        "psr-4": {
+            "Playwright\\Symfony\\Ux\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Playwright\\Symfony\\Ux\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": false
+    },
+    "scripts": {
+        "test": "phpunit",
+        "demo": "phpunit --group browser --testdox --log-junit var/demo.xml",
+        "setup": "@php tests/Fixtures/App/console importmap:install --no-interaction",
+        "analyse": "phpstan analyse --memory-limit=512M",
+        "cs-check": "php-cs-fixer fix --dry-run --diff --sequential --using-cache=no",
+        "check": [
+            "@cs-check",
+            "@analyse",
+            "@test"
+        ]
+    }
+}
