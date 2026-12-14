@@ -25,16 +25,17 @@ final class MountLayoutTest extends PlaywrightTestCase
     public function testHtmlOnlyAfterApplicationMount(): void
     {
         $this->mount('First');
-        $badge = $this->mountTwigComponent('Badge', ['label' => '<em>plain</em>'], layout: '@PlaywrightSymfonyUx/empty.html.twig');
+        $root = $this->mount('<twig:Badge :label="label" />', ['label' => '<em>plain</em>'], layout: '@PlaywrightSymfonyUx/empty.html.twig');
+        $badge = $root->locator('span');
         $this->expect($badge)->toHaveText('<em>plain</em>');
-        $this->expect($badge)->toHaveProp('label', '<em>plain</em>');
         self::assertSame(0, $badge->page()->locator('script, link[rel="stylesheet"], em')->count());
         self::assertFalse($badge->page()->evaluate('() => !!window.Stimulus || !!customElements.get("turbo-frame")'));
     }
 
     public function testCustomShellAndEntrypoint(): void
     {
-        $badge = $this->mountTwigComponent('Badge', ['label' => 'Shop'], layout: 'shop.html.twig');
+        $root = $this->mount('<twig:Badge label="Shop" />', layout: 'shop.html.twig');
+        $badge = $root->locator('span');
         $this->expect($badge->page())->toHaveTitle('Shop layout');
         $this->expect($badge)->toHaveCSS('padding-left', '17px');
         $this->expect($badge->page()->locator('#shop span'))->toHaveText('Shop');
@@ -45,26 +46,23 @@ final class MountLayoutTest extends PlaywrightTestCase
 
     public function testMissingEntrypointDoesNotLoadTheApplication(): void
     {
-        $this->overrideTemplate('missing.html.twig', "{{ importmap('missing-entrypoint') }}{{ mount() }}");
         $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage('missing-entrypoint');
-        $this->mount('Hello', layout: 'missing.html.twig');
+        $this->mount('Hello', layout: 'invalid-importmap.html.twig');
     }
 
     public function testDuplicatePlaceholder(): void
     {
-        $this->overrideTemplate('broken.html.twig', '{{ mount() }}{{ mount() }}');
         $this->expectException(\LogicException::class);
         $this->expectExceptionMessage('exactly once');
-        $this->mount('Hello', layout: 'broken.html.twig');
+        $this->mount('Hello', layout: 'duplicate-placeholder.html.twig');
     }
 
     public function testMissingPlaceholder(): void
     {
-        $this->overrideTemplate('broken.html.twig', '<p>No content</p>');
         $this->expectException(\LogicException::class);
         $this->expectExceptionMessage('exactly once');
-        $this->mount('Hello', layout: 'broken.html.twig');
+        $this->mount('Hello', layout: 'missing-placeholder.html.twig');
     }
 
     #[\PHPUnit\Framework\Attributes\After(2)]

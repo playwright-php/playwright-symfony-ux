@@ -11,12 +11,6 @@ final class Notice
 {
     public string $text;
 
-    #[\Symfony\UX\TwigComponent\Attribute\ExposeInTemplate('heading')]
-    public function getHeading(): string
-    {
-        return strtoupper($this->text);
-    }
-
     public function template(): string
     {
         return '' === $this->text ? 'components/EmptyNotice.html.twig' : 'components/Notice.html.twig';

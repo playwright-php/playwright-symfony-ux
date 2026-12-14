@@ -7,9 +7,7 @@ use development builds of both packages.
 
 ## Run the fixture application
 
-Playwright PHP must provide
-`LocatorDecorator` and `AbstractExpectDecorator`. Playwright
-Symfony must provide the request journal and Twig capture.
+The bundle uses the Playwright Symfony request journal to report mount failures.
 
 From the bundle root, run `make setup` to install dependencies, browsers
 and import map assets. Run `make ci` to check the build.
@@ -54,5 +52,5 @@ The bundle uses Twig and AssetMapper. Install only the Symfony UX packages
 you need, using version 3.9 or later in the 3.x series. Mounting a Twig
 component requires `symfony/ux-twig-component`. Inline Twig mounts work without it.
 Run `vendor/bin/playwright-install chromium` and
-`php bin/console importmap:install`. The default [mount layout](components.md)
+`php bin/console importmap:install`. The default [mount layout](twig-component.md)
 starts the `app` entrypoint. A custom layout can load your own entrypoint.

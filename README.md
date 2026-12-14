@@ -4,7 +4,7 @@
 
 A stable release is planned for spring 2027. Until then, feedback and support are appreciated.
 
-Mount a Twig component in a real browser and check its HTML, props, template and nested components.
+Mount Twig components in a real browser with your application’s CSS and JavaScript.
 
 ## Getting started
 
@@ -15,9 +15,8 @@ provides the routes, components and assets used here.
 
 ## Test a component in isolation
 
-Mount a Twig component on its own page. This example starts with an input
-containing whitespace. The component trims it, exposes an uppercase heading
-and renders two badges.
+Use Playwright locators to inspect the rendered component and capture it
+without the surrounding page.
 
 ```php
 use Playwright\Symfony\Test\PlaywrightTestCase;
@@ -29,25 +28,23 @@ final class NoticeTest extends PlaywrightTestCase
 
     public function testNotice(): void
     {
-        $notice = $this->mountTwigComponent('Notice', ['text' => ' Saved! '],
-            layout: '@PlaywrightSymfonyUx/empty.html.twig',
-        );
+        $root = $this->mount('<twig:Notice text="Saved!" />');
+        $notice = $root->getByRole('alert');
 
+        $this->expect($notice)->toBeVisible();
         $this->expect($notice)->toContainText('Saved!');
-        $this->expect($notice)->toHaveInputProp('text', ' Saved! ');
-        $this->expect($notice)->toHaveProp('text', 'Saved!');
-        $this->expect($notice)->toHaveVariable('heading', 'SAVED!');
-        $this->expect($notice)->toRenderComponent('Badge', count: 2);
+        $notice->screenshot(__DIR__.'/notice.png');
     }
 }
 ```
 
-The empty layout loads no application assets. Omit `layout` to start the
-application or pass a Twig layout with a specific entrypoint.
+By default, the mount loads your application's `app` entrypoint. Pass
+`layout: '@PlaywrightSymfonyUx/empty.html.twig'` for a bare page or
+choose a [custom layout](docs/twig-component.md#choose-a-layout).
 
 ## Guides
 
-- [Pages, mounts, Twig components and assets](docs/components.md)
+- [Twig Component](docs/twig-component.md)
 
 ## Development
 

@@ -5,48 +5,109 @@ declare(strict_types=1);
 namespace Playwright\Symfony\Ux\TwigComponent;
 
 use PHPUnit\Framework\Assert;
+use PHPUnit\Framework\Attributes\After;
+use PHPUnit\Framework\Attributes\PostCondition;
+use Playwright\Locator\LocatorInterface;
+use Playwright\Page\PageInterface;
+use Playwright\Symfony\Ux\Internal\BridgeAssets;
 use Playwright\Symfony\Ux\Internal\Diagnostics\FailureTracker;
-use Playwright\Symfony\Ux\Internal\UxPackage;
-use Playwright\Symfony\Ux\Testing\UxFixtures;
+use Playwright\Symfony\Ux\Internal\Diagnostics\FrontendHealth;
+use Playwright\Symfony\Ux\Internal\Mount\MountDescriptor;
+use Playwright\Symfony\Ux\Internal\Mount\MountRegistry;
 
 trait TestsTwigComponents
 {
-    use UxFixtures;
+    private bool $uxStarted = false;
 
-    protected function components(?string $requestId = null): ComponentTree
+    private bool $uxInitialized = false;
+    private ?FrontendHealth $uxHealth = null;
+
+    protected static function createPlaywrightClient(): \Playwright\Symfony\Client\PlaywrightKernelClient
     {
-        UxPackage::assertAvailable('Twig components', 'symfony/ux-twig-component', \Symfony\UX\TwigComponent\TwigComponentBundle::class);
+        $client = parent::createPlaywrightClient();
+        $client->context()?->addInitScript(BridgeAssets::script());
 
-        return $this->uxService(ComponentJournal::class)->tree($requestId);
+        return $client;
     }
 
-    protected function assertComponentRendered(string $name, ?int $count = null): void
+    protected function visit(string $path): PageInterface
     {
-        $tree = $this->components();
-        $matches = $tree->all($name);
-        if (null === $count) {
-            Assert::assertNotEmpty($matches, 'Missing component '.$name.PHP_EOL.$tree->dump());
+        $journal = $this->uxService(FailureTracker::class);
+        $this->uxHealth?->captureRuntimeErrors();
+        $this->uxHealth ??= new FrontendHealth($this->getPage(), $journal);
+        $this->uxStarted = true;
 
+        return parent::visit($path);
+    }
+
+    /** @param array<string,mixed> $context */
+    protected function mount(string $twig, array $context = [], ?string $layout = null): LocatorInterface
+    {
+        $id = $this->uxService(MountRegistry::class)->register(new MountDescriptor($twig, $context, $layout ?? '@PlaywrightSymfonyUx/app.html.twig'));
+        $page = $this->visit('/_playwright/ux/'.$id);
+        $root = $page->locator('[data-ux-mount="'.$id.'"]');
+        $count = $root->count();
+        if (1 !== $count && 200 === $this->getLastResponse()?->getStatusCode()) {
+            throw new \LogicException(sprintf('The layout must output {{ mount() }} exactly once. Found %d mount roots.', $count));
+        }
+        if (1 !== $count) {
+            $journal = $this->uxService(FailureTracker::class);
+            $request = $journal->requests->match($journal->requests->documentId($page), $this->getLastResponse()?->getStatusCode() ?? 0);
+            if ($request->status >= 400) {
+                // Report this exact failure here instead of duplicating it at teardown.
+                $journal->observeFailure($request);
+                $journal->expectFailure($request);
+            }
+            throw new \RuntimeException(sprintf('UX mount failed (%s): %s', $request->status, $request->exception->message ?? 'No mount root found.'));
+        }
+
+        return $root;
+    }
+
+    /** @template T of object
+     * @param class-string<T> $id
+     *
+     * @return T
+     */
+    private function uxService(string $id): object
+    {
+        static::getPlaywrightClient();
+        $service = static::getContainer()->get($id);
+        if (!$service instanceof $id) {
+            throw new \LogicException('Missing UX service '.$id.'. Register PlaywrightSymfonyUxBundle in test.');
+        }
+        $this->uxInitialized = true;
+
+        return $service;
+    }
+
+    /** Check while the browser is alive; failures still run PHPUnit's teardown hooks. */
+    #[PostCondition]
+    protected function assertUxFrontendHealth(): void
+    {
+        if ($this->uxStarted) {
+            Assert::assertSame([], $this->uxHealth?->issues() ?? [], 'Unexpected browser errors in the UX fixture.');
+        }
+    }
+
+    /** Clear before the base tearDown() closes the browser and kernel, also on failure. */
+    #[After(1)]
+    protected function clearUx(): void
+    {
+        $initialized = $this->uxInitialized;
+        $this->uxStarted = false;
+
+        $this->uxInitialized = false;
+        $this->uxHealth = null;
+        if (!$initialized || null === static::$kernel) {
             return;
         }
-        Assert::assertCount($count, $matches, 'Render count for '.$name.PHP_EOL.$tree->dump());
-    }
-
-    protected function assertComponentNotRendered(string $name): void
-    {
-        $this->assertComponentRendered($name, 0);
-    }
-
-    /** @param array<string,mixed> $props */
-    protected function mountTwigComponent(string $name, array $props = [], ?string $layout = null): TwigComponentScope
-    {
-        UxPackage::assertAvailable('Twig components', 'symfony/ux-twig-component', \Symfony\UX\TwigComponent\TwigComponentBundle::class);
-        $root = $this->mount('{{ component(name, props) }}', ['name' => $name, 'props' => $props], $layout);
-        $elements = $root->locator(':scope > *');
-        if (1 !== $elements->count()) {
-            throw new \LogicException('A component locator requires one root element. Use mount() and components() for fragments.');
+        foreach ([MountRegistry::class, FailureTracker::class] as $id) {
+            $service = static::getContainer()->get($id);
+            if (!$service instanceof $id) {
+                throw new \LogicException('Missing UX service '.$id.'. Register PlaywrightSymfonyUxBundle in test.');
+            }
+            $service->clear();
         }
-
-        return new TwigComponentScope($elements, $this->uxService(FailureTracker::class), $this->components()->one($name));
     }
 }

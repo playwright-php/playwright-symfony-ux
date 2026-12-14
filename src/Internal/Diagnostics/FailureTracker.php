@@ -17,7 +17,7 @@ final class FailureTracker
     /** @var array<string, KernelRequest> */
     private array $expectedFailures = [];
 
-    public function __construct(public readonly RequestJournal $requests, public readonly ?\Playwright\Symfony\Ux\TwigComponent\ComponentJournal $components)
+    public function __construct(public readonly RequestJournal $requests)
     {
     }
 

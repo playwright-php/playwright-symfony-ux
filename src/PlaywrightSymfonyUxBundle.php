@@ -25,18 +25,10 @@ final class PlaywrightSymfonyUxBundle extends Bundle
             throw new \LogicException('Register PlaywrightSymfonyUxBundle only in the test environment.');
         }
 
-        if (class_exists(\Symfony\UX\TwigComponent\Event\PreRenderEvent::class)) {
-            $container->register(TwigComponent\ComponentJournal::class)
-                ->setArguments([new Reference('request_stack'), new Reference(RequestJournal::class)])
-                ->setPublic(true)
-                ->addTag('kernel.event_listener', ['event' => \Symfony\UX\TwigComponent\Event\PreRenderEvent::class, 'method' => 'start', 'priority' => -4096])
-                ->addTag('kernel.event_listener', ['event' => \Symfony\UX\TwigComponent\Event\PostRenderEvent::class, 'method' => 'finish', 'priority' => 4096]);
-        }
-
         $container->register(Internal\Mount\MountExtension::class)->addTag('twig.extension');
         $container->register(MountRegistry::class)->setPublic(true);
         $container->register(FailureTracker::class)
-            ->setArguments([new Reference(RequestJournal::class), new Reference(TwigComponent\ComponentJournal::class, \Symfony\Component\DependencyInjection\ContainerInterface::NULL_ON_INVALID_REFERENCE)])
+            ->setArguments([new Reference(RequestJournal::class)])
             ->setPublic(true);
         $container->register(MountController::class)
             ->setArguments([new Reference(MountRegistry::class), new Reference('twig')])
