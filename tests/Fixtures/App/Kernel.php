@@ -64,6 +64,9 @@ final class Kernel extends BaseKernel
             ],
         ]);
         $container->extension('twig', ['default_path' => __DIR__.'/templates', 'strict_variables' => true]);
+        // TwigBundle skips importmap() when symfony/asset-mapper is a dev-only dependency of the
+        // root package and twig-bundle is not, which is the case in this repository only.
+        $container->import(dirname((string) (new \ReflectionClass(TwigBundle::class))->getFileName()).'/Resources/config/importmap.php');
         $container->extension('twig_component', [
             'defaults' => [__NAMESPACE__.'\\Component\\' => 'components/'],
             'anonymous_template_directory' => 'components/',

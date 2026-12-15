@@ -19,16 +19,18 @@ root Composer manifest. Composer ignores repositories declared by dependencies.
 Use local copies or archives of the same revisions. Keep the Playwright
 packages and PHPUnit in development dependencies.
 
-Register both bundles in the test environment only. Add these entries to
-the array returned by `config/bundles.php`.
+Register both bundles in the `test` environment: Playwright Symfony registers
+its request journal only there. Add these entries to the array returned by
+`config/bundles.php`.
 
 ```php
 Playwright\Symfony\PlaywrightSymfonyBundle::class => ['test' => true],
 Playwright\Symfony\Ux\PlaywrightSymfonyUxBundle::class => ['test' => true],
 ```
 
-Enable the Symfony test container. Match the host in `PLAYWRIGHT_BASE_URL`
-to an intercepted host. For example, use `http://localhost` with the following
+Enable the Symfony test container: the bundle refuses to build without
+`framework.test` or without the Playwright Symfony request journal. Match the
+host in `PLAYWRIGHT_BASE_URL` to an intercepted host. For example, use `http://localhost` with the following
 configuration.
 
 ```yaml
@@ -48,9 +50,10 @@ playwright_ux:
     resource: '@PlaywrightSymfonyUxBundle/config/routes.php'
 ```
 
-The bundle uses Twig and AssetMapper. Install only the Symfony UX packages
+The bundle uses Twig. The default [mount layout](twig-component.md) loads the
+`app` entrypoint with AssetMapper (`symfony/asset-mapper`). With another asset
+pipeline, pass your own layout. Install only the Symfony UX packages
 you need, using version 3.9 or later in the 3.x series. Mounting a Twig
 component requires `symfony/ux-twig-component`. Inline Twig mounts work without it.
-Run `vendor/bin/playwright-install chromium` and
-`php bin/console importmap:install`. The default [mount layout](twig-component.md)
-starts the `app` entrypoint. A custom layout can load your own entrypoint.
+Run `vendor/bin/playwright-install chromium` and, with AssetMapper,
+`php bin/console importmap:install`.

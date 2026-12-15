@@ -1,13 +1,34 @@
 {
     "name": "playwright-php/playwright-symfony-ux",
     "description": "Browser tests for Symfony UX Twig Components with Playwright PHP",
-    "type": "symfony-bundle",
     "license": "MIT",
+    "type": "symfony-bundle",
+    "keywords": [
+        "playwright",
+        "symfony",
+        "symfony-ux",
+        "twig-component",
+        "test",
+        "symfony-bundle",
+        "e2e",
+        "symfony-e2e",
+        "symfony-test"
+    ],
+    "authors": [
+        {
+            "name": "Simon André",
+            "email": "smn.andre@gmail.com",
+            "homepage": "https://github.com/smnandre"
+        },
+        {
+            "name": "Playwright PHP Contributors",
+            "homepage": "https://github.com/playwright-php"
+        }
+    ],
     "require": {
         "php": "^8.4",
-        "playwright-php/playwright": "^1.7",
-        "playwright-php/playwright-symfony": "^0.13",
-        "symfony/asset-mapper": "^7.4 || ^8.0",
+        "playwright-php/playwright": "^1.7@dev",
+        "playwright-php/playwright-symfony": "dev-main",
         "symfony/framework-bundle": "^7.4 || ^8.0",
         "symfony/twig-bundle": "^7.4 || ^8.0"
     },
@@ -16,6 +37,7 @@
         "phpstan/phpstan": "^2.1",
         "phpunit/phpunit": "^13.3",
         "symfony/asset": "^7.4 || ^8.0",
+        "symfony/asset-mapper": "^7.4 || ^8.0",
         "symfony/css-selector": "^7.4 || ^8.0",
         "symfony/http-client": "^7.4 || ^8.0",
         "symfony/ux-twig-component": "^3.9"
