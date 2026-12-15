@@ -1,0 +1,9 @@
+{% extends '@PlaywrightSymfonyUx/mount.html.twig' %}
+
+{% block javascripts %}
+    {{ importmap([]) }}
+    <script type="module">
+        import { startStimulusApp } from '@symfony/stimulus-bundle';
+        window.Stimulus = startStimulusApp();
+    </script>
+{% endblock %}

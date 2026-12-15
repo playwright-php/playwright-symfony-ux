@@ -2,12 +2,9 @@
 
 ## Getting started
 
-An element carries its `data-controller` attribute before Stimulus connects
-the controller, so the DOM alone cannot tell whether the controller runs.
-`assertStimulusControllerConnected()` waits until Stimulus has an instance
-for the element and the identifier.
-
-Expose the application as `window.Stimulus` in the entrypoint the page loads:
+An element can have a `data-controller` attribute before Stimulus connects it.
+Expose the running application as `window.Stimulus` in the entrypoint loaded by
+the page or [mount layout](twig-component.md#choose-a-layout).
 
 ```js
 import { startStimulusApp } from '@symfony/stimulus-bundle';
@@ -15,37 +12,78 @@ import { startStimulusApp } from '@symfony/stimulus-bundle';
 window.Stimulus = startStimulusApp();
 ```
 
+This example uses the [delivery-summary controller](../tests/Fixtures/App/assets/controllers/delivery_summary_controller.js).
+The button dispatches a delivery choice. The controller updates the summary
+and increments its numeric `updates` value.
+
 ```php
+<?php
+
 use Playwright\Symfony\Test\PlaywrightTestCase;
 use Playwright\Symfony\Ux\Stimulus\TestsStimulusControllers;
 use Playwright\Symfony\Ux\TwigComponent\TestsTwigComponents;
 
-final class GreetingTest extends PlaywrightTestCase
+final class DeliverySummaryTest extends PlaywrightTestCase
 {
     use TestsStimulusControllers;
     use TestsTwigComponents;
 
-    public function testGreeting(): void
+    public function testExpressDelivery(): void
     {
-        $root = $this->mount('<p data-controller="greeting" data-greeting-name-value="Ada"></p>');
-        $greeting = $root->locator('[data-controller~="greeting"]');
+        $root = $this->mount(<<<'TWIG'
+            <div data-controller="delivery-summary" data-action="delivery:change->delivery-summary#refresh">
+                <span data-delivery-summary-target="method"></span>
+                <span data-delivery-summary-target="price"></span>
+                <button onclick="this.dispatchEvent(new CustomEvent('delivery:change', {
+                    bubbles: true, detail: { method: 'express', price: 12 }
+                }))">Express</button>
+            </div>
+            TWIG);
+        $summary = $this->getStimulusController($root, 'delivery-summary');
+        $this->expect($summary)->toBeConnected();
 
-        $this->assertStimulusControllerConnected($greeting, 'greeting');
-        $this->expect($greeting)->toHaveText('Hello, Ada!');
+        $summary->getByRole('button')->click();
+
+        $this->expect($summary)->toContainText('Express delivery');
+        $this->expect($summary)->toContainText('12 EUR');
+        $this->expect($summary)->toHaveControllerValue('updates', 1);
     }
 }
 ```
 
-The locator must match one element. The assertion waits 5 seconds by
-default: pass a timeout in milliseconds as the third argument.
+## Locators
 
-## Values and targets
+`mount()` returns the fragment's root locator. Pass it or a locator from a
+visited page to `getStimulusController()`. If several elements use the same
+identifier, supply the HTML ID as a named argument, for example `id: 'cart'`.
+The result is a locator for the controller element. Use native Playwright
+gestures such as `click()`, `fill()` and `press()` on it or its descendants.
 
-Stimulus keeps values and targets in the DOM, so native Playwright
-assertions check them:
+The locator matches the root itself or a descendant with that identifier
+in `data-controller`. It can locate the element before Stimulus starts.
 
-- A value lives in its `data-*-value` attribute, which Stimulus updates when
-  the controller changes the value:
-  `$this->expect($greeting)->toHaveAttribute('data-greeting-name-value', 'Ada')`.
-- Targets are the elements with a matching `data-*-target` attribute:
-  `$this->expect($root->locator('[data-cart-target~="item"]'))->toHaveCount(2)`.
+## Assertions
+
+| Assertion | What Stimulus reports |
+| --- | --- |
+| `toBeConnected()` | The application has a controller instance for this element and identifier. |
+| `toHaveControllerValue('updates', 1)` | The typed value of `updatesValue`, including its default when the attribute is absent. The number `1` differs from the string `'1'`. |
+| `toHaveTargetCount('method', 1)` | The number of elements in `methodTargets`. A nested instance of the same controller owns its own targets. |
+| `toHaveOutletCount('shortcut', 1)` | The number of connected controllers in `shortcutOutlets`. |
+
+Playwright retries in the browser and resolves the locator again if the page
+replaces the element. The default timeout is 5 seconds. Use `withTimeout(250)`
+for 250 milliseconds or `withTimeout(0)` for a single observation.
+
+`not()->toBeConnected()` requires a running application and one matching
+element. If the element should disappear, use `toHaveCount(0)`. Value, target
+and outlet assertions require a connected controller even with `not()`.
+
+If you already have the exact element, use the connection helper directly.
+Its optional third argument is the timeout in milliseconds.
+
+```php
+$root = $this->mount('<div data-controller="delivery-summary"></div>');
+$element = $root->locator('[data-controller~="delivery-summary"]');
+$this->assertStimulusControllerConnected($element, 'delivery-summary');
+```

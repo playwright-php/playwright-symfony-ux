@@ -7,11 +7,13 @@ namespace Playwright\Symfony\Ux\Tests\Browser;
 use PHPUnit\Framework\Attributes\Group;
 use Playwright\Page\PageInterface;
 use Playwright\Symfony\Test\PlaywrightTestCase;
+use Playwright\Symfony\Ux\Stimulus\TestsStimulusControllers;
 use Playwright\Symfony\Ux\TwigComponent\TestsTwigComponents;
 
 #[Group('browser')]
 final class MountLayoutTest extends PlaywrightTestCase
 {
+    use TestsStimulusControllers;
     use TestsTwigComponents;
 
     public function testDefaultStartsApplicationAndAppliesItsCss(): void
@@ -42,6 +44,31 @@ final class MountLayoutTest extends PlaywrightTestCase
         self::assertSame('true', $badge->page()->evaluate('() => document.documentElement.dataset.shopReady'));
         self::assertTrue($this->requested($badge->page(), 'shop'));
         $this->assertNoApp($badge->page());
+    }
+
+    public function testConfiguredStimulusControllers(): void
+    {
+        $root = $this->mount('<div data-controller="shortcut"></div>', layout: 'stimulus.html.twig');
+        $controller = $this->getStimulusController($root, 'shortcut');
+        $this->expect($controller)->toBeConnected();
+        $this->expect($controller)->toHaveAttribute('data-shortcut-ready', 'true');
+        $this->assertNoApp($root->page());
+    }
+
+    public function testOneApplicationController(): void
+    {
+        $root = $this->mount('<div data-controller="shortcut"></div>', layout: 'shortcut.html.twig');
+        $controller = $this->getStimulusController($root, 'shortcut');
+        $this->expect($controller)->toBeConnected();
+        $this->expect($controller)->toHaveAttribute('data-shortcut-ready', 'true');
+        self::assertTrue($this->requested($root->page(), 'shortcut'));
+        if (getenv('UX_REACHABLE')) {
+            self::assertFalse($root->page()->evaluate('() => "app" in JSON.parse(document.querySelector(\'script[type="importmap"]\').textContent).imports'));
+
+            return;
+        }
+        self::assertFalse($this->requested($root->page(), '@symfony/stimulus-bundle'));
+        $this->assertNoApp($root->page());
     }
 
     public function testMissingEntrypointDoesNotLoadTheApplication(): void

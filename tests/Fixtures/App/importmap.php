@@ -25,6 +25,7 @@ declare(strict_types=1);
  * }>
  */
 return [
+    'shortcut' => ['path' => './shortcut.js', 'entrypoint' => true],
     'shop' => ['path' => './shop.js', 'entrypoint' => true],
     'app' => ['path' => './app.js', 'entrypoint' => true],
     '@symfony/stimulus-bundle' => ['path' => '@symfony/stimulus-bundle/loader.js'],
