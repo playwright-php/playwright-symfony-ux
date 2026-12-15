@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Playwright\Symfony\Ux;
 
 use Playwright\Symfony\Diagnostics\RequestJournal;
-use Playwright\Symfony\Ux\Internal\Diagnostics\FailureTracker;
 use Playwright\Symfony\Ux\Internal\Mount\MountController;
 use Playwright\Symfony\Ux\Internal\Mount\MountExtension;
 use Playwright\Symfony\Ux\Internal\Mount\MountRegistry;
@@ -29,9 +28,6 @@ final class PlaywrightSymfonyUxBundle extends AbstractBundle implements Compiler
         $services = $container->services();
         $services->set(MountExtension::class)->tag('twig.extension');
         $services->set(MountRegistry::class)->public();
-        $services->set(FailureTracker::class)
-            ->args([service(RequestJournal::class)])
-            ->public();
         $services->set(MountController::class)
             ->args([service(MountRegistry::class), service('twig')])
             ->public();

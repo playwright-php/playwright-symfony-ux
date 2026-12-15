@@ -51,7 +51,6 @@ choose a [custom layout](docs/twig-component.md#choose-a-layout).
 From this checkout, run `make setup` and `make ci`. Use `make test` for the
 in-process suite and
 `make inspect-layouts` to list the assets requested by each layout.
-The suite deliberately exercises application errors and missing assets.
 
 ## Contributing
 
