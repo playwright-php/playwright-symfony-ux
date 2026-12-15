@@ -27,4 +27,6 @@ declare(strict_types=1);
 return [
     'shop' => ['path' => './shop.js', 'entrypoint' => true],
     'app' => ['path' => './app.js', 'entrypoint' => true],
+    '@symfony/stimulus-bundle' => ['path' => '@symfony/stimulus-bundle/loader.js'],
+    '@hotwired/stimulus' => ['version' => '3.2.2'],
 ];
