@@ -1,0 +1,96 @@
+{
+    "name": "playwright-php/playwright-symfony-ux",
+    "description": "Browser tests for Symfony UX Twig Components with Playwright PHP",
+    "license": "MIT",
+    "type": "symfony-bundle",
+    "keywords": [
+        "playwright",
+        "symfony",
+        "symfony-ux",
+        "twig-component",
+        "test",
+        "symfony-bundle",
+        "e2e",
+        "symfony-e2e",
+        "symfony-test"
+    ],
+    "authors": [
+        {
+            "name": "Simon André",
+            "email": "smn.andre@gmail.com",
+            "homepage": "https://github.com/smnandre"
+        },
+        {
+            "name": "Playwright PHP Contributors",
+            "homepage": "https://github.com/playwright-php"
+        }
+    ],
+    "require": {
+        "php": "^8.4",
+        "playwright-php/playwright": "^1.7@dev",
+        "playwright-php/playwright-symfony": "dev-main",
+        "symfony/framework-bundle": "^7.4 || ^8.0",
+        "symfony/twig-bundle": "^7.4 || ^8.0"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.40",
+        "phpstan/phpstan": "^2.1",
+        "phpunit/phpunit": "^13.3",
+        "symfony/asset": "^7.4 || ^8.0",
+        "symfony/asset-mapper": "^7.4 || ^8.0",
+        "symfony/css-selector": "^7.4 || ^8.0",
+        "symfony/http-client": "^7.4 || ^8.0",
+        "symfony/type-info": "^7.4 || ^8.0",
+        "symfony/ux-twig-component": "^3.9"
+    },
+    "conflict": {
+        "symfony/browser-kit": "<7.4",
+        "symfony/cache": "<7.4",
+        "symfony/cache-contracts": "<3.6",
+        "symfony/console": "<7.4",
+        "symfony/deprecation-contracts": "<3.6",
+        "symfony/dom-crawler": "<7.4",
+        "symfony/error-handler": "<7.4",
+        "symfony/event-dispatcher-contracts": "<3.6",
+        "symfony/finder": "<7.4",
+        "symfony/http-client-contracts": "<3.6",
+        "symfony/mime": "<7.4",
+        "symfony/options-resolver": "<7.4",
+        "symfony/process": "<7.4",
+        "symfony/property-info": "<7.4",
+        "symfony/service-contracts": "<3.6",
+        "symfony/stopwatch": "<7.4",
+        "symfony/string": "<7.4",
+        "symfony/translation-contracts": "<3.6",
+        "symfony/twig-bridge": "<7.4",
+        "symfony/ux-twig-component": "<3.9",
+        "symfony/var-dumper": "<7.4",
+        "symfony/var-exporter": "<7.4"
+    },
+    "autoload": {
+        "psr-4": {
+            "Playwright\\Symfony\\Ux\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Playwright\\Symfony\\Ux\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": false
+    },
+    "scripts": {
+        "test": "phpunit",
+        "demo": "phpunit --group browser --testdox --log-junit var/demo.xml",
+        "setup": "@php tests/Fixtures/App/console importmap:install --no-interaction",
+        "analyse": "phpstan analyse --memory-limit=512M",
+        "cs-check": "php-cs-fixer fix --dry-run --diff --sequential --using-cache=no",
+        "check": [
+            "@cs-check",
+            "@analyse",
+            "@test"
+        ]
+    }
+}

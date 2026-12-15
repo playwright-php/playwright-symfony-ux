@@ -1,0 +1,11 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use Playwright\Symfony\Ux\Tests\Fixtures\App\Kernel;
+use Symfony\Bundle\FrameworkBundle\Console\Application;
+
+require dirname(__DIR__, 3).'/vendor/autoload.php';
+
+exit((new Application(new Kernel('test', false)))->run());
