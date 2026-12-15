@@ -28,3 +28,11 @@ jobs:
     # with:
       # php-version: '8.4'
       # phpstan-args: 'analyse --no-progress --memory-limit=-1'
+
+  # Every test drives a browser, so there is no Tests.yml job.
+  e2e:
+    uses: playwright-php/.github/.github/workflows/E2E.yml@main
+    with:
+      php-low: '8.4'
+      # php-high: '8.6'
+      playwright-install-args: 'chromium --with-deps --verbose'
