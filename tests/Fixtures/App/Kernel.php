@@ -12,6 +12,7 @@ use Symfony\Bundle\TwigBundle\TwigBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Kernel as BaseKernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
+use Symfony\UX\LiveComponent\LiveComponentBundle;
 use Symfony\UX\StimulusBundle\StimulusBundle;
 use Symfony\UX\TwigComponent\TwigComponentBundle;
 
@@ -25,6 +26,7 @@ final class Kernel extends BaseKernel
         yield new TwigBundle();
         yield new TwigComponentBundle();
         yield new StimulusBundle();
+        yield new LiveComponentBundle();
         if ('test' === $this->environment) {
             yield new PlaywrightSymfonyBundle();
             yield new PlaywrightSymfonyUxBundle();
@@ -88,6 +90,7 @@ final class Kernel extends BaseKernel
     {
         if ('test' === $this->environment) {
             $routes->import('@PlaywrightSymfonyUxBundle/config/routes.php');
+            $routes->import('@LiveComponentBundle/config/routes.php')->prefix('/_components');
         }
     }
 }

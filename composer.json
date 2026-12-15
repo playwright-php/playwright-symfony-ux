@@ -43,6 +43,7 @@
         "symfony/http-client": "^7.4 || ^8.0",
         "symfony/stimulus-bundle": "^3.9",
         "symfony/type-info": "^7.4 || ^8.0",
+        "symfony/ux-live-component": "^3.9",
         "symfony/ux-twig-component": "^3.9"
     },
     "conflict": {
@@ -66,6 +67,7 @@
         "symfony/string": "<7.4",
         "symfony/translation-contracts": "<3.6",
         "symfony/twig-bridge": "<7.4",
+        "symfony/ux-live-component": "<3.9",
         "symfony/ux-twig-component": "<3.9",
         "symfony/var-dumper": "<7.4",
         "symfony/var-exporter": "<7.4"
