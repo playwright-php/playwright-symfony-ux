@@ -6,6 +6,7 @@ namespace Playwright\Symfony\Ux\Stimulus;
 
 use Playwright\Locator\LocatorDecorator;
 use Playwright\Locator\LocatorInterface;
+use Playwright\Symfony\Ux\Internal\XPath;
 
 final class StimulusControllerScope extends LocatorDecorator
 {
@@ -16,9 +17,9 @@ final class StimulusControllerScope extends LocatorDecorator
             throw new \InvalidArgumentException('Provide exactly one non-empty controller identifier.');
         }
 
-        $predicate = 'contains(concat(" ", normalize-space(@data-controller), " "), '.self::literal(' '.$identifier.' ').')';
+        $predicate = 'contains(concat(" ", normalize-space(@data-controller), " "), '.XPath::literal(' '.$identifier.' ').')';
         if (null !== $id) {
-            $predicate .= ' and @id = '.self::literal($id);
+            $predicate .= ' and @id = '.XPath::literal($id);
         }
 
         $axis = $includeRoot ? 'descendant-or-self' : 'descendant';
@@ -28,17 +29,5 @@ final class StimulusControllerScope extends LocatorDecorator
     public function getStimulusController(string $identifier, ?string $id = null): self
     {
         return new self($this->element, $identifier, $id, includeRoot: false);
-    }
-
-    private static function literal(string $value): string
-    {
-        if (!str_contains($value, "'")) {
-            return "'".$value."'";
-        }
-        if (!str_contains($value, '"')) {
-            return '"'.$value.'"';
-        }
-
-        return 'concat('.implode(', "\'", ', array_map(static fn (string $part): string => "'".$part."'", explode("'", $value))).')';
     }
 }
