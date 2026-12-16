@@ -1,3 +1,4 @@
+import '@hotwired/turbo';
 import { startStimulusApp } from '@symfony/stimulus-bundle';
 import './styles.css';
 
