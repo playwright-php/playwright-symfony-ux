@@ -1,6 +1,6 @@
 {
     "name": "playwright-php/playwright-symfony-ux",
-    "description": "Browser tests for Symfony UX Twig Components with Playwright PHP",
+    "description": "Browser tests for Symfony UX with Playwright PHP",
     "license": "MIT",
     "type": "symfony-bundle",
     "keywords": [
@@ -12,7 +12,8 @@
         "symfony-bundle",
         "e2e",
         "symfony-e2e",
-        "symfony-test"
+        "symfony-test",
+        "stimulus"
     ],
     "authors": [
         {
@@ -40,6 +41,7 @@
         "symfony/asset-mapper": "^7.4 || ^8.0",
         "symfony/css-selector": "^7.4 || ^8.0",
         "symfony/http-client": "^7.4 || ^8.0",
+        "symfony/stimulus-bundle": "^3.9",
         "symfony/type-info": "^7.4 || ^8.0",
         "symfony/ux-twig-component": "^3.9"
     },
@@ -59,6 +61,7 @@
         "symfony/process": "<7.4",
         "symfony/property-info": "<7.4",
         "symfony/service-contracts": "<3.6",
+        "symfony/stimulus-bundle": "<3.9",
         "symfony/stopwatch": "<7.4",
         "symfony/string": "<7.4",
         "symfony/translation-contracts": "<3.6",

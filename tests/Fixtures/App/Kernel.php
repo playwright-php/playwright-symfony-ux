@@ -12,6 +12,7 @@ use Symfony\Bundle\TwigBundle\TwigBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Kernel as BaseKernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
+use Symfony\UX\StimulusBundle\StimulusBundle;
 use Symfony\UX\TwigComponent\TwigComponentBundle;
 
 final class Kernel extends BaseKernel
@@ -23,6 +24,7 @@ final class Kernel extends BaseKernel
         yield new FrameworkBundle();
         yield new TwigBundle();
         yield new TwigComponentBundle();
+        yield new StimulusBundle();
         if ('test' === $this->environment) {
             yield new PlaywrightSymfonyBundle();
             yield new PlaywrightSymfonyUxBundle();
@@ -67,6 +69,10 @@ final class Kernel extends BaseKernel
         // TwigBundle skips importmap() when symfony/asset-mapper is a dev-only dependency of the
         // root package and twig-bundle is not, which is the case in this repository only.
         $container->import(dirname((string) (new \ReflectionClass(TwigBundle::class))->getFileName()).'/Resources/config/importmap.php');
+        $container->extension('stimulus', [
+            'controller_paths' => [__DIR__.'/assets/controllers'],
+            'controllers_json' => __DIR__.'/assets/controllers.json',
+        ]);
         $container->extension('twig_component', [
             'defaults' => [__NAMESPACE__.'\\Component\\' => 'components/'],
             'anonymous_template_directory' => 'components/',

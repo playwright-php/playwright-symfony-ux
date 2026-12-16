@@ -45,6 +45,7 @@ choose a [custom layout](docs/twig-component.md#choose-a-layout).
 ## Guides
 
 - [Twig Component](docs/twig-component.md)
+- [Stimulus](docs/stimulus.md)
 
 ## Development
 
