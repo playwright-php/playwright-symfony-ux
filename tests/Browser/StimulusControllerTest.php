@@ -37,6 +37,21 @@ final class StimulusControllerTest extends PlaywrightTestCase
         $this->expect($summary)->toHaveControllerValue('updates', 1);
     }
 
+    public function testNestedControllerById(): void
+    {
+        $root = $this->mount(<<<'TWIG'
+            <div data-controller="delivery-summary">
+                <p data-controller="greeting"></p>
+                <p id="recipient" data-controller="greeting" data-greeting-name-value="Ada"></p>
+            </div>
+            TWIG);
+        $summary = $this->getStimulusController($root, 'delivery-summary');
+        $recipient = $summary->getStimulusController('greeting', id: 'recipient');
+
+        $this->expect($recipient)->toBeConnected();
+        $this->expect($recipient)->toHaveText('Hello, Ada!');
+    }
+
     public function testControllerById(): void
     {
         $root = $this->mount(<<<'TWIG'
@@ -110,10 +125,13 @@ final class StimulusControllerTest extends PlaywrightTestCase
             </div>
             TWIG);
         $cart = $this->getStimulusController($root->locator('#cart'), 'delivery-summary', id: 'cart');
+        $nested = $cart->getStimulusController('delivery-summary');
+        $this->expect($nested)->toBeConnected();
         $this->expect($cart)->toHaveTargetCount('method', 1);
         $this->expect($cart->locator('i'))->toHaveCount(2);
         $cart->evaluate('el => { setTimeout(() => el.firstElementChild.remove(), 50); }');
         $this->expect($cart)->toHaveTargetCount('method', 0);
+        $this->expect($nested)->toHaveTargetCount('method', 1);
     }
 
     public function testMissingElementCannotSatisfyNegation(): void

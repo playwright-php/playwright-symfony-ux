@@ -19,23 +19,23 @@ final class StimulusTest extends PlaywrightTestCase
     public function testConnectedController(): void
     {
         $root = $this->mount('<p data-controller="greeting" data-greeting-name-value="Ada"></p>');
-        $greeting = $root->locator('[data-controller~="greeting"]');
+        $greeting = $this->getStimulusController($root->locator('p'), 'greeting');
 
-        $this->assertStimulusControllerConnected($greeting, 'greeting');
+        $this->expect($greeting)->toBeConnected();
         $this->expect($greeting)->toHaveText('Hello, Ada!');
     }
 
     public function testControllerConnectsAfterTheElementAppears(): void
     {
         $root = $this->mount('<p data-greeting-name-value="Ada"></p>');
-        $greeting = $root->locator('p');
-        $greeting->evaluate(<<<'JS'
+        $greeting = $this->getStimulusController($root, 'greeting');
+        $root->locator('p')->evaluate(<<<'JS'
             element => {
                 setTimeout(() => element.dataset.controller = 'greeting', 100);
             }
             JS);
 
-        $this->assertStimulusControllerConnected($greeting, 'greeting');
+        $this->expect($greeting)->toBeConnected();
         $this->expect($greeting)->toHaveText('Hello, Ada!');
     }
 
@@ -43,19 +43,19 @@ final class StimulusTest extends PlaywrightTestCase
     {
         $root = $this->mount('<p data-controller="missing"></p>');
 
-        $message = $this->failure(fn () => $this->assertStimulusControllerConnected($root->locator('p'), 'missing', 200));
+        $message = $this->failure(fn () => $this->expect($this->getStimulusController($root, 'missing'))->withTimeout(200)->toBeConnected());
         self::assertStringContainsString('Stimulus controller "missing" on', $message);
         self::assertStringContainsString('is not connected after 200 ms: not connected.', $message);
     }
 
     public function testZeroTimeoutChecksTheCurrentStateOnce(): void
     {
-        $root = $this->mount('<p data-controller="greeting"></p>');
-        $greeting = $root->locator('p');
-        $this->assertStimulusControllerConnected($greeting, 'greeting');
-        $this->assertStimulusControllerConnected($greeting, 'greeting', 0);
+        $root = $this->mount('<p data-controller="greeting missing"></p>');
+        $greeting = $this->getStimulusController($root, 'greeting');
+        $this->expect($greeting)->toBeConnected();
+        $this->expect($greeting)->withTimeout(0)->toBeConnected();
 
-        $message = $this->failure(fn () => $this->assertStimulusControllerConnected($greeting, 'missing', 0));
+        $message = $this->failure(fn () => $this->expect($this->getStimulusController($root, 'missing'))->withTimeout(0)->toBeConnected());
         self::assertStringContainsString('after 0 ms: not connected.', $message);
     }
 
@@ -63,7 +63,7 @@ final class StimulusTest extends PlaywrightTestCase
     {
         $root = $this->mount('<p data-controller="greeting"></p>', layout: '@PlaywrightSymfonyUx/empty.html.twig');
 
-        $message = $this->failure(fn () => $this->assertStimulusControllerConnected($root->locator('p'), 'greeting', 200));
+        $message = $this->failure(fn () => $this->expect($this->getStimulusController($root, 'greeting'))->withTimeout(200)->toBeConnected());
         self::assertStringContainsString('no Stimulus application on window.Stimulus.', $message);
     }
 
@@ -71,7 +71,7 @@ final class StimulusTest extends PlaywrightTestCase
     {
         $root = $this->mount('<p data-controller="greeting"></p><p data-controller="greeting"></p>');
 
-        $message = $this->failure(fn () => $this->assertStimulusControllerConnected($root->locator('p'), 'greeting', 200));
+        $message = $this->failure(fn () => $this->expect($this->getStimulusController($root, 'greeting'))->withTimeout(200)->toBeConnected());
         self::assertStringContainsString('found 2 elements.', $message);
     }
 

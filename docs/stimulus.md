@@ -62,6 +62,23 @@ gestures such as `click()`, `fill()` and `press()` on it or its descendants.
 The locator matches the root itself or a descendant with that identifier
 in `data-controller`. It can locate the element before Stimulus starts.
 
+Call `getStimulusController()` on a controller locator to search only its
+descendants. This excludes the parent even when it has the same identifier.
+
+```php
+$root = $this->mount(<<<'TWIG'
+    <div data-controller="delivery-summary">
+        <p data-controller="greeting"></p>
+        <p id="recipient" data-controller="greeting" data-greeting-name-value="Ada"></p>
+    </div>
+    TWIG);
+$summary = $this->getStimulusController($root, 'delivery-summary');
+$recipient = $summary->getStimulusController('greeting', id: 'recipient');
+
+$this->expect($recipient)->toBeConnected();
+$this->expect($recipient)->toHaveText('Hello, Ada!');
+```
+
 ## Assertions
 
 | Assertion | What Stimulus reports |
@@ -78,12 +95,3 @@ for 250 milliseconds or `withTimeout(0)` for a single observation.
 `not()->toBeConnected()` requires a running application and one matching
 element. If the element should disappear, use `toHaveCount(0)`. Value, target
 and outlet assertions require a connected controller even with `not()`.
-
-If you already have the exact element, use the connection helper directly.
-Its optional third argument is the timeout in milliseconds.
-
-```php
-$root = $this->mount('<div data-controller="delivery-summary"></div>');
-$element = $root->locator('[data-controller~="delivery-summary"]');
-$this->assertStimulusControllerConnected($element, 'delivery-summary');
-```
