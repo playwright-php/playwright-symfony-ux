@@ -81,6 +81,7 @@ final class Kernel extends BaseKernel
         ]);
         $services = $container->services()->defaults()->autowire()->autoconfigure();
         $services->load(__NAMESPACE__.'\\Component\\', __DIR__.'/Component/')->public();
+        $services->load(__NAMESPACE__.'\\Controller\\', __DIR__.'/Controller/')->public()->tag('controller.service_arguments');
         if ('test' === $this->environment) {
             $container->extension('playwright', ['enabled' => true, 'intercepted_hosts' => ['localhost'], 'debug' => false]);
         }
@@ -91,6 +92,7 @@ final class Kernel extends BaseKernel
         if ('test' === $this->environment) {
             $routes->import('@PlaywrightSymfonyUxBundle/config/routes.php');
             $routes->import('@LiveComponentBundle/config/routes.php')->prefix('/_components');
+            $routes->import(__DIR__.'/Controller/', 'attribute');
         }
     }
 }
