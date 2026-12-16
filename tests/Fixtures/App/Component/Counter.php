@@ -17,6 +17,9 @@ final class Counter
     #[LiveProp]
     public int $count = 0;
 
+    #[LiveProp(writable: true)]
+    public string $name = '';
+
     #[LiveAction]
     public function increment(): void
     {
