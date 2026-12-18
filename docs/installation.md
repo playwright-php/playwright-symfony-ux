@@ -1,37 +1,44 @@
 # Installation
 
 Use PHP 8.4 or later with Symfony 7.4 or 8.x. For the browser tests, install
-Composer, Node.js 20 or later and Chromium. The [Composer manifest](../composer.json)
-lists the required Playwright packages. Until compatible versions are available,
-use development builds of both packages.
+Composer, Node.js 20 or later and Chromium. Composer installs Playwright PHP
+1.7 or later in the 1.x series and Playwright Symfony 0.13.x with the bundle.
 
-## Run the fixture application
+The fixture uses Symfony UX 3.9 and Turbo 8. In your application, install
+only the packages used by the features you test.
 
-The bundle uses the Playwright Symfony request journal to report mount failures.
-
-From the bundle root, run `make setup` to install dependencies, browsers
-and import map assets. Run `make ci` to check the build.
+| What you test | What the test needs |
+| --- | --- |
+| A Twig fragment in isolation | The test kernel and mount route below. Add `symfony/ux-twig-component` for component tags. |
+| A Stimulus controller | The running [Stimulus application](stimulus.md) exposed as `window.Stimulus` for runtime assertions. |
+| A Live Component | `symfony/ux-live-component`, the Live routes and the `live` controller. Connection and model checks use `window.Stimulus`. |
+| A Turbo Frame | Turbo 8 loaded in the page. The frame helper works independently of Live Component. |
 
 ## Use your own Symfony application
 
-For a local trial, make all three projects available to the application's
-root Composer manifest. Composer ignores repositories declared by dependencies.
-Use local copies or archives of the same revisions. Keep the Playwright
-packages and PHPUnit in development dependencies.
+Install the bundle alongside PHPUnit in your development dependencies.
 
-Register both bundles in the `test` environment: Playwright Symfony registers
-its request journal only there. Add these entries to the array returned by
-`config/bundles.php`.
-
-```php
-Playwright\Symfony\PlaywrightSymfonyBundle::class => ['test' => true],
-Playwright\Symfony\Ux\PlaywrightSymfonyUxBundle::class => ['test' => true],
+```sh
+composer require --dev playwright-php/playwright-symfony-ux:^0.1
+vendor/bin/playwright-install chromium
 ```
 
-Enable the Symfony test container: the bundle refuses to build without
-`framework.test` or without the Playwright Symfony request journal. Match the
-host in `PLAYWRIGHT_BASE_URL` to an intercepted host. For example, use `http://localhost` with the following
-configuration.
+Register both bundles in the `test` environment. Playwright Symfony registers
+its request journal only there. Keep your existing entries in
+`config/bundles.php` and add the two bundles below.
+
+```php
+return [
+    // Existing bundles…
+    Playwright\Symfony\PlaywrightSymfonyBundle::class => ['test' => true],
+    Playwright\Symfony\Ux\PlaywrightSymfonyUxBundle::class => ['test' => true],
+];
+```
+
+Enable the Symfony test container with `framework.test`. The bundle uses
+the Playwright Symfony request journal to report mount failures. Match the
+host in `PLAYWRIGHT_BASE_URL` to an intercepted host. For example, use
+`http://localhost` with the following configuration.
 
 ```yaml
 # config/packages/playwright.yaml
@@ -55,5 +62,9 @@ The bundle uses Twig. The default [mount layout](twig-component.md) loads the
 pipeline, pass your own layout. Install only the Symfony UX packages
 you need, using version 3.9 or later in the 3.x series. Mounting a Twig
 component requires `symfony/ux-twig-component`. Inline Twig mounts work without it.
-Run `vendor/bin/playwright-install chromium` and, with AssetMapper,
-`php bin/console importmap:install`.
+With AssetMapper, run `php bin/console importmap:install`.
+
+## Run the fixture application
+
+From the bundle root, run `make setup` to install dependencies, Chromium
+and import map assets. Run `make ci` to check the build.
