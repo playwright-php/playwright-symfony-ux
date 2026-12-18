@@ -28,8 +28,8 @@
     ],
     "require": {
         "php": "^8.4",
-        "playwright-php/playwright": "^1.7@dev",
-        "playwright-php/playwright-symfony": "dev-main",
+        "playwright-php/playwright": "^1.7",
+        "playwright-php/playwright-symfony": "^0.13",
         "symfony/framework-bundle": "^7.4 || ^8.0",
         "symfony/twig-bundle": "^7.4 || ^8.0"
     },

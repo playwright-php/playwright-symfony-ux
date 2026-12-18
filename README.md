@@ -4,14 +4,22 @@
 
 A stable release is planned for spring 2027. Until then, feedback and support are appreciated.
 
-Mount Twig components in a real browser with your application’s CSS and JavaScript.
+Test Symfony UX in a real browser. Mount a Twig component with your application's
+assets, check when a Stimulus controller connects, compare a Live Component's
+model with its rendered props or follow a Turbo Frame navigation.
 
 ## Getting started
 
-These examples require unreleased changes in Playwright PHP and
-Playwright Symfony. See [installation and requirements](docs/installation.md)
-for setup instructions. The [fixture application](tests/Fixtures/App)
-provides the routes, components and assets used here.
+Use PHP 8.4 or later and Symfony 7.4 or 8.x.
+
+```sh
+composer require --dev playwright-php/playwright-symfony-ux:^0.1
+vendor/bin/playwright-install chromium
+```
+
+Follow the [installation guide](docs/installation.md) to register both bundles
+in `test`. The [fixture application](tests/Fixtures/App) provides the components,
+routes and assets used below.
 
 ## Test a component in isolation
 
@@ -41,6 +49,40 @@ final class NoticeTest extends PlaywrightTestCase
 By default, the mount loads your application's `app` entrypoint. Pass
 `layout: '@PlaywrightSymfonyUx/empty.html.twig'` for a bare page or
 choose a [custom layout](docs/twig-component.md#choose-a-layout).
+
+## Check what changed before the next request
+
+The [Counter input](tests/Fixtures/App/templates/components/Counter.html.twig)
+uses `norender|name`. Type a name and check the value Live holds in JavaScript.
+The rendered prop still contains the previous value until the next action.
+
+```php
+use Playwright\Symfony\Test\PlaywrightTestCase;
+use Playwright\Symfony\Ux\LiveComponent\TestsLiveComponents;
+
+final class CounterTest extends PlaywrightTestCase
+{
+    use TestsLiveComponents;
+
+    public function testDeferredName(): void
+    {
+        $counter = $this->mountLiveComponent('Counter');
+        $this->expect($counter)->toBeConnected();
+
+        $counter->getByRole('textbox')->fill('Ada');
+        $this->expect($counter)->toHaveModelValue('name', 'Ada');
+        $this->expect($counter)->toHaveProp('name', '');
+
+        $counter->getByRole('button', ['name' => 'Add one'])->click();
+        $this->expect($counter)->toHaveProp('name', 'Ada');
+    }
+}
+```
+
+Isolated mounts need the test kernel. To test an existing page, pass the
+page or a locator from it to the relevant [Live Component](docs/live-component.md)
+or [Turbo](docs/turbo.md) helper. For Stimulus, pass a locator. Controller
+and Live model checks need the running application exposed as `window.Stimulus`.
 
 ## Guides
 
