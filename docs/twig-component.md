@@ -33,7 +33,7 @@ final class MessagesTest extends PlaywrightTestCase
 | Layout under `@PlaywrightSymfonyUx/` | What it loads |
 |---|---|
 | `app.html.twig` (default) | `importmap('app')` including the application's eager imports and CSS |
-| `empty.html.twig` | The HTML shell only |
+| `empty.html.twig` | The HTML shell only. Works without AssetMapper. |
 
 Pass an application template to control the rest. The layout must output
 `{{ mount() }}` exactly once. See [the shop layout](../tests/Fixtures/App/templates/shop.html.twig).

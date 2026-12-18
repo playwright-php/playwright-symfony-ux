@@ -7,8 +7,11 @@ namespace Playwright\Symfony\Ux\Tests\Browser;
 use PHPUnit\Framework\Attributes\Group;
 use Playwright\Page\PageInterface;
 use Playwright\Symfony\Test\PlaywrightTestCase;
+use Playwright\Symfony\Ux\Internal\Mount\MountExtension;
 use Playwright\Symfony\Ux\Stimulus\TestsStimulusControllers;
 use Playwright\Symfony\Ux\TwigComponent\TestsTwigComponents;
+use Twig\Environment;
+use Twig\Loader\FilesystemLoader;
 
 #[Group('browser')]
 final class MountLayoutTest extends PlaywrightTestCase
@@ -22,6 +25,21 @@ final class MountLayoutTest extends PlaywrightTestCase
         $this->expect($root)->toHaveCSS('display', 'grid');
         self::assertSame('true', $root->page()->evaluate('() => document.documentElement.dataset.appReady'));
         self::assertTrue($this->requested($root->page(), 'app'));
+    }
+
+    public function testEmptyLayoutWithoutAssetMapper(): void
+    {
+        // The fixture application normally registers importmap().
+        $loader = new FilesystemLoader();
+        $loader->addPath(\dirname(__DIR__, 2).'/templates', 'PlaywrightSymfonyUx');
+        $twig = new Environment($loader);
+        $twig->addExtension(new MountExtension());
+
+        static::getPlaywrightClient();
+        static::getContainer()->set('twig', $twig);
+
+        $root = $this->mount('<p>Hello</p>', layout: '@PlaywrightSymfonyUx/empty.html.twig');
+        $this->expect($root)->toHaveText('Hello');
     }
 
     public function testHtmlOnlyAfterApplicationMount(): void
